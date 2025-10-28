@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Feedback Form</title>
+  <meta name="description" content="Accessible, responsive feedback form with client-side validation and optional file upload." />
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa6b2; --accent:#4f46e5; --success:#16a34a; --error:#ef4444;
+      --radius:12px; --max-width:760px; --gap:16px;
+      color-scheme: light;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; background:linear-gradient(180deg,#f6fbff 0%,#eef6ff 100%); color:#0b1220; padding:32px; display:flex; align-items:center; justify-content:center; min-height:100vh}
+    .card{width:100%; max-width:var(--max-width); background:#fff; border-radius:var(--radius); box-shadow:0 8px 30px rgba(12,23,39,0.08); padding:28px}
+    h1{margin:0 0 6px; font-size:1.4rem}
+    p.lead{margin:0 0 18px; color:var(--muted); font-size:0.95rem}
+    form{display:grid; gap:var(--gap)}
+    .row{display:flex; gap:12px}
+    .col{flex:1}
+    label{display:block; font-weight:600; margin-bottom:6px; font-size:0.9rem}
+    input[type=text], input[type=email], select, textarea{width:100%; padding:10px 12px; border:1px solid #e6eef8; border-radius:8px; font-size:0.95rem}
+    textarea{min-height:120px; resize:vertical}
+    .hint{font-size:0.85rem; color:var(--muted)}
+    .controls{display:flex; gap:10px; align-items:center}
+    .btn{background:var(--accent); color:white; padding:10px 14px; border-radius:10px; border:0; cursor:pointer; font-weight:600}
+    .btn:disabled{opacity:0.6; cursor:not-allowed}
+    .secondary{background:transparent; border:1px solid #e6eef8; color:inherit}
+    .status{padding:10px 12px; border-radius:10px; font-weight:600}
+    .status.success{background:rgba(22,163,74,0.1); color:var(--success);}
+    .status.error{background:rgba(239,68,68,0.07); color:var(--error)}
+    .stars{display:flex; gap:6px}
+    .star-btn{background:#f3f4f6; border-radius:8px; padding:8px 10px; cursor:pointer; border:1px solid transparent}
+    .star-btn[aria-pressed="true"]{background:linear-gradient(90deg,var(--accent),#7c3aed); color:white}
+    .file-note{font-size:0.85rem; color:var(--muted)}
+    .footer{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+    @media (max-width:640px){ .row{flex-direction:column} }
+    /* small accessible focus ring */
+    :focus{outline:4px auto rgba(79,70,229,0.2); outline-offset:2px}
+    /* visually-hidden for honeypot */
+    .visually-hidden{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>We'd love your feedback</h1>
+    <p class="lead">Quick form to tell us what you liked, what we can improve, or to report a problem. Takes ~1–2 minutes.</p>
+
+    <form id="feedbackForm" novalidate>
+      <!-- Honeypot to catch bots -->
+      <div class="visually-hidden">
+        <label for="website">Website</label>
+        <input id="website" name="website" type="text" autocomplete="off" />
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="name">Name <span class="hint">(optional)</span></label>
+          <input id="name" name="name" type="text" placeholder="Your name" autocomplete="name" />
+        </div>
+        <div class="col">
+          <label for="email">Email <span class="hint">(optional but helpful)</span></label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+      </div>
+
+      <div>
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+          <option value="">Select...</option>
+          <option>Bug / Issue</option>
+          <option>Feature request</option>
+          <option>General feedback</option>
+          <option>Praise</option>
+        </select>
+        <p class="hint" id="categoryHint">Helps us route your feedback to the right team.</p>
+      </div>
+
+      <div>
+        <label>Rating</label>
+        <div class="stars" role="radiogroup" aria-labelledby="ratingLabel">
+          <button type="button" class="star-btn" data-value="1" aria-pressed="false" aria-label="1 star">1</button>
+          <button type="button" class="star-btn" data-value="2" aria-pressed="false" aria-label="2 stars">2</button>
+          <button type="button" class="star-btn" data-value="3" aria-pressed="false" aria-label="3 stars">3</button>
+          <button type="button" class="star-btn" data-value="4" aria-pressed="false" aria-label="4 stars">4</button>
+          <button type="button" class="star-btn" data-value="5" aria-pressed="false" aria-label="5 stars">5</button>
+        </div>
+        <input type="hidden" id="rating" name="rating" value="" />
+      </div>
+
+      <div>
+        <label for="message">Your feedback</label>
+        <textarea id="message" name="message" maxlength="1000" placeholder="Tell us what's on your mind (1000 characters max)" required aria-describedby="charCount"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:6px">
+          <p id="charCount" class="hint">0 / 1000</p>
+          <p class="hint">You can paste logs or short URLs.</p>
+        </div>
+      </div>
+
+      <div>
+        <label for="screenshot">Attach screenshot (optional)</label>
+        <input id="screenshot" name="screenshot" type="file" accept="image/*" />
+        <p class="file-note">Max 5 MB. PNG, JPG, or GIF.</p>
+      </div>
+
+      <div>
+        <label for="consent">
+          <input id="consent" name="consent" type="checkbox" required />
+          I consent to my feedback being stored and used to improve the product. <span class="hint">(required)</span>
+        </label>
+      </div>
+
+      <div class="footer">
+        <div class="controls">
+          <button class="btn" type="submit" id="submitBtn">Submit feedback</button>
+          <button class="btn secondary" type="reset">Reset</button>
+        </div>
+        <div id="statusArea" aria-live="polite"></div>
+      </div>
+
+      <!-- Minimal privacy / server note -->
+      <small class="hint">We treat feedback respectfully. Avoid sharing passwords or personal IDs. For bugs, an email helps if we need follow-up.</small>
+    </form>
+
+    <!-- Example server handling (not executed) -->
+    <!--
+      Server-side: Accept POST /submit with multipart/form-data fields: name,email,category,rating,message,consent (on), screenshot (file).
+      Save file safely, rate-limit submissions, validate MIME type and size, and verify consent.
+    -->
+  </main>
+
+  <script>
+    (function(){
+      const form = document.getElementById('feedbackForm');
+      const statusArea = document.getElementById('statusArea');
+      const submitBtn = document.getElementById('submitBtn');
+      const ratingInput = document.getElementById('rating');
+      const stars = Array.from(document.querySelectorAll('.star-btn'));
+      const message = document.getElementById('message');
+      const charCount = document.getElementById('charCount');
+      const honeypot = document.getElementById('website');
+
+      // Stars behavior
+      stars.forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const val = btn.getAttribute('data-value');
+          ratingInput.value = val;
+          stars.forEach(s=> s.setAttribute('aria-pressed','false'));
+          btn.setAttribute('aria-pressed','true');
+        });
+        btn.addEventListener('keydown', (e)=>{
+          if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); btn.click(); }
+        });
+      });
+
+      // char counter
+      const updateCount = ()=> charCount.textContent = `${message.value.length} / ${message.getAttribute('maxlength')}`;
+      message.addEventListener('input', updateCount);
+      updateCount();
+
+      // client-side validation helpers
+      function showStatus(text,type='info'){
+        statusArea.innerHTML = '';
+        const div = document.createElement('div');
+        div.className = 'status ' + (type==='success'? 'success' : type==='error' ? 'error' : '');
+        div.textContent = text;
+        statusArea.appendChild(div);
+      }
+
+      form.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        // basic checks
+        if(honeypot.value){ showStatus('Spam detected (honeypot).','error'); return; }
+        if(!form.checkValidity()){ showStatus('Please complete the required fields.', 'error'); return; }
+
+        submitBtn.disabled = true;
+        showStatus('Sending…');
+
+        // prepare form data
+        const fd = new FormData(form);
+
+        try{
+          // Example: send to /submit endpoint. Replace URL with your backend.
+          const res = await fetch('/submit', {
+            method:'POST',
+            body: fd
+          });
+
+          if(res.ok){
+            showStatus('Thanks — your feedback has been received!', 'success');
+            form.reset();
+            ratingInput.value = '';
+            stars.forEach(s=> s.setAttribute('aria-pressed','false'));
+            updateCount();
+          } else {
+            // try to parse error message
+            let text = 'Server rejected the submission.';
+            try{ const data = await res.json(); if(data && data.error) text = data.error; } catch(_){}
+            showStatus(text, 'error');
+          }
+        } catch(err){
+          showStatus('Network error — please try again later.', 'error');
+          console.error(err);
+        } finally{ submitBtn.disabled = false; }
+      });
+
+      // optional: progressive enhancement for browsers without fetch
+      if(!window.fetch){
+        const note = document.createElement('p'); note.className='hint'; note.textContent='Note: Your browser is old; this form will fall back to a classical post.';
+        statusArea.appendChild(note);
+      }
+    })();
+  </script>
+</body>
+</html>
